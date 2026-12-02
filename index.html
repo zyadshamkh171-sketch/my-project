@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معمل الفيزياء | تجارب الفيزياء العملية للفرقة الثانية</title>
+  <meta name="description" content="معمل الفيزياء: موقع لبحث وشرح ومراجعة نتائج تجارب الفيزياء العملية المقررة لطلاب الفرقة الثانية، تخصص فيزياء.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- مكتبة Supabase من CDN (تعمل مع HTML/JS العادي) ثم كود الموقع -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#/" class="brand" id="brand-link" aria-label="الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name" id="brand-name">معمل الفيزياء</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="فتح/إغلاق القائمة" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="main-nav" id="main-nav">
+        <a href="#/" data-nav="home">الرئيسية</a>
+        <a href="#/experiments" data-nav="experiments">التجارب</a>
+        <a href="#/account" data-nav="account" id="nav-account" class="hidden">حسابي</a>
+        <a href="#/auth" data-nav="auth" id="nav-auth">تسجيل الدخول</a>
+        <button type="button" class="btn-link hidden" id="nav-logout">تسجيل الخروج</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- واجهة: الصفحة الرئيسية -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div class="container hero-inner">
+          <h1 id="hero-title">معمل الفيزياء</h1>
+          <p class="hero-sub" id="hero-sub">
+            مرجعك للبحث عن تجارب الفيزياء العملية المقررة للفرقة الثانية، فهم نظريتها وقوانينها،
+            وإدخال نتائجك العملية لمراجعتها وحساب نسبة الخطأ.
+          </p>
+          <form class="search-box" id="home-search-form" role="search">
+            <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+            <input id="home-search-input" type="search" placeholder="اكتب اسم التجربة… مثال: حلقات نيوتن، هلمهولتز، بندول، ميكلسون" autocomplete="off" aria-label="البحث عن تجربة">
+            <button type="submit">بحث</button>
+          </form>
+          <p class="search-hint">يقبل البحث الاسم الكامل أو جزءًا منه أو رمز التجربة (EM1، WA4…)</p>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="section-head">
+          <h2>التجارب المقررة</h2>
+          <a class="see-all" href="#/experiments">عرض كل التجارب</a>
+        </div>
+        <div id="home-status" aria-live="polite"></div>
+        <div class="cards-grid" id="home-cards"></div>
+      </div>
+
+      <section class="how-it-works">
+        <div class="container">
+          <h2 class="centered">فكرة الموقع وطريقة استخدامه</h2>
+          <p class="section-desc">
+            «معمل الفيزياء» مرجع إلكتروني يجمع تجارب الفيزياء العملية المقررة لك — مصدر البيانات هو ملف التجارب المرفق —
+            لتستعرض التجربة قبل الحصة، وتفهم هدفها ونظريتها وخطواتها، ثم تراجع نتائجك بعد التنفيذ.
+          </p>
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">1</span>
+              <h3>ابحث عن تجربتك</h3>
+              <p>اكتب اسم التجربة — كاملًا أو جزءًا منه — في شريط البحث، أو تصفّح بطاقات التجارب جميعها.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">2</span>
+              <h3>افهم التجربة</h3>
+              <p>افتح صفحة التجربة لتقرأ الهدف والنظرية والأدوات والخطوات والقوانين، مع مصدر كل معلومة من الملف.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">3</span>
+              <h3>أدخل نتائجك</h3>
+              <p>في نموذج «فحص النتائج» أدخل قراءاتك بوحداتها؛ يحسب الموقع النتيجة من قوانين الملف خطوة بخطوة.</p>
+            </div>
+            <div class="step-card">
+              <span class="step-num">4</span>
+              <h3>راجع واحفظ</h3>
+              <p>يقارن الموقع نتيجتك بالقيمة المرجعية إن وُجدت في الملف ويحسب نسبة الخطأ، ويمكنك حفظ سجل نتائجك بعد تسجيل الدخول.</p>
+            </div>
+          </div>
+          <div class="notice">
+            هذا الموقع أداة مساعدة للدراسة والمراجعة، وليس بديلًا عن المدرس أو عن تنفيذ التجربة في المعمل.
+            الحسابات تُجرى بالقوانين الواردة في ملف التجارب، وما لم يُذكر فيه يُعرض بصيغة «غير مذكور في الملف».
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- واجهة: قائمة التجارب -->
+    <section id="view-experiments" class="view hidden">
+      <div class="container">
+        <h1 class="page-title">التجارب المقررة</h1>
+        <p class="page-sub">تصفّح تجارب الفيزياء العملية المقررة، أو ابحث بالاسم/الرمز، أو صفِّها حسب القسم.</p>
+        <form class="search-box compact" id="exp-search-form" role="search">
+          <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+          <input id="exp-search-input" type="search" placeholder="ابحث بالاسم أو الرمز… مثال: نيوتن" autocomplete="off" aria-label="البحث في التجارب">
+          <button type="submit">بحث</button>
+        </form>
+        <div class="chips" id="exp-filters" role="group" aria-label="تصفية حسب القسم">
+          <button type="button" class="chip active" data-cat="all">الكل</button>
+          <button type="button" class="chip" data-cat="em">كهرومغناطيسية</button>
+          <button type="button" class="chip" data-cat="optics">بصريات وموجات</button>
+          <button type="button" class="chip" data-cat="mech">ميكانيكا</button>
+        </div>
+        <div id="exp-status" aria-live="polite"></div>
+        <div class="cards-grid" id="exp-cards"></div>
+      </div>
+    </section>
+
+    <!-- واجهة: تفاصيل تجربة (تُبنى بالكامل من script.js) -->
+    <section id="view-experiment" class="view hidden">
+      <div class="container" id="experiment-container"></div>
+    </section>
+
+    <!-- واجهة: تسجيل الدخول / إنشاء حساب -->
+    <section id="view-auth" class="view hidden">
+      <div class="container auth-wrap">
+        <div class="auth-card">
+          <h1 class="page-title">الدخول إلى حسابك</h1>
+          <div id="auth-setup-note" class="notice hidden"></div>
+          <button type="button" class="btn-google" id="btn-google">
+            <span class="google-mark" aria-hidden="true">G</span> تسجيل الدخول عبر حساب Google
+          </button>
+          <div class="divider"><span>أو</span></div>
+          <div class="tabs" id="auth-tabs">
+            <button type="button" class="tab active" data-tab="login">دخول بالبريد</button>
+            <button type="button" class="tab" data-tab="register">إنشاء حساب</button>
+            <button type="button" class="tab" data-tab="phone">بالهاتف (OTP)</button>
+            <button type="button" class="tab" data-tab="reset">استعادة كلمة المرور</button>
+          </div>
+
+          <form id="form-login" class="auth-form" novalidate>
+            <label for="login-email">البريد الإلكتروني</label>
+            <input type="email" id="login-email" required autocomplete="email" placeholder="you@example.com">
+            <label for="login-password">كلمة المرور</label>
+            <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••">
+            <button type="submit" class="btn-primary">تسجيل الدخول</button>
+          </form>
+
+          <form id="form-register" class="auth-form hidden" novalidate>
+            <label for="reg-email">البريد الإلكتروني</label>
+            <input type="email" id="reg-email" required autocomplete="email" placeholder="you@example.com">
+            <label for="reg-password">كلمة المرور (6 أحرف على الأقل)</label>
+            <input type="password" id="reg-password" required minlength="6" autocomplete="new-password" placeholder="••••••••">
+            <label for="reg-password2">تأكيد كلمة المرور</label>
+            <input type="password" id="reg-password2" required minlength="6" autocomplete="new-password" placeholder="••••••••">
+            <button type="submit" class="btn-primary">إنشاء الحساب</button>
+            <p class="form-hint">قد يُطلب تأكيد البريد بعد إنشاء الحساب حسب إعدادات مشروع Supabase.</p>
+          </form>
+
+          <div id="form-phone" class="auth-form hidden">
+            <label for="phone-number">رقم الهاتف بصيغة دولية</label>
+            <input type="tel" id="phone-number" placeholder="+201234567890" autocomplete="tel">
+            <button type="button" class="btn-primary" id="btn-send-otp">إرسال رمز التحقق (OTP)</button>
+            <label for="phone-otp">رمز التحقق</label>
+            <input type="text" id="phone-otp" inputmode="numeric" placeholder="------" autocomplete="one-time-code">
+            <button type="button" class="btn-primary" id="btn-verify-otp">تحقق ودخول</button>
+            <p class="form-hint">تسجيل الدخول بالهاتف يحتاج تفعيل مزوّد SMS في Supabase، وقد تكون له تكلفة أو حدود استخدام.</p>
+          </div>
+
+          <form id="form-reset" class="auth-form hidden" novalidate>
+            <label for="reset-email">البريد الإلكتروني المسجَّل</label>
+            <input type="email" id="reset-email" required placeholder="you@example.com">
+            <button type="submit" class="btn-primary">إرسال رابط استعادة كلمة المرور</button>
+            <p class="form-hint">سيصلك بريد يحتوي رابطًا لإعادة تعيين كلمة المرور.</p>
+          </form>
+
+          <form id="form-newpass" class="auth-form hidden" novalidate>
+            <label for="newpass">كلمة المرور الجديدة (6 أحرف على الأقل)</label>
+            <input type="password" id="newpass" required minlength="6" placeholder="••••••••">
+            <button type="submit" class="btn-primary">تعيين كلمة المرور الجديدة</button>
+          </form>
+
+          <div id="auth-message" class="form-message hidden" role="alert"></div>
+        </div>
+        <p class="auth-foot">
+          يمكنك تصفّح التجارب والبحث والاستفادة من فحص النتائج دون حساب؛
+          يُشترط تسجيل الدخول فقط لحفظ سجل نتائجك. لا يرى أي مستخدم نتائج غيره.
+        </p>
+      </div>
+    </section>
+
+    <!-- واجهة: حسابي وسجل النتائج -->
+    <section id="view-account" class="view hidden">
+      <div class="container">
+        <h1 class="page-title">حسابي وسجل نتائجي</h1>
+        <div id="account-info"></div>
+        <div id="account-results" aria-live="polite"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-brand" id="footer-name">معمل الفيزياء</p>
+      <p>أداة مساعدة للدراسة والمراجعة وليست بديلًا عن المدرس أو التجربة المعملية.</p>
+      <p>مصدر بيانات التجارب: ملف «تجارب الترم الأول» المرفق (مع ذكر الصفحات داخل صفحات التجارب).</p>
+      <p class="footer-note">تسجيل الدخول وحفظ السجل يتطلبان إعداد Supabase، وشرح الذكاء الاصطناعي يتطلب نقطة اتصال خلفية — انظر تعليمات الإعداد المرفقة مع الموقع.</p>
+    </div>
+  </footer>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+</body>
+</html>
